@@ -51,20 +51,25 @@ int main(int argnum, char* argvalue[]){
         std::cerr << "could not open " << fileName << "\n";
         return 1;
     }
+    // WORKFLOW
 
+    // FIRST PASS -> Identifiers, numbers, single and double operators.
+    // SECOND PASS -> Identifiers to operators, things like "and" and "or"
+    // THIRD PASS -> Parse tokens into nodes
+    // FOURTH PASS -> 
     Lexer::lex_file(in);
 
-    Scope testscope;
-    const string help = "whats up";
-    Value<string> some_value = Value(help, STRING);
-    testscope.variables["test"] = std::make_unique<Value<string>>(some_value);
+    // Scope testscope;
+    // const string help = "whats up";
+    // Value<string> some_value = Value(help, STRING);
+    // testscope.variables["test"] = std::make_unique<Value<string>>(some_value);
 
-    ValueType& vt = (*testscope.variables["test"]).type;
-    if (vt == NUMBER){
-        std::cout << "The value is a number!" << "\n";
-    } else if (vt == STRING){
-        std::cout << "The value is a string!" << "\n";
-    }
+    // ValueType& vt = (*testscope.variables["test"]).type;
+    // if (vt == NUMBER){
+    //     std::cout << "The value is a number!" << "\n";
+    // } else if (vt == STRING){
+    //     std::cout << "The value is a string!" << "\n";
+    // }
     
     
     
