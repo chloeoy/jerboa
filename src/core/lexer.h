@@ -1,5 +1,4 @@
-#ifndef LEXER
-#define LEXER
+#pragma once
 
 #include <string>
 #include <vector>
@@ -13,7 +12,8 @@
 
 
 // we only need 1 byte since we arent storing more than 255 tokens, therefore u_int8_t (unsigned integer with 8 bits type)
-enum Lexical : u_int8_t{
+// dont use old linux nonsense
+enum Lexical : uint8_t{
     TOKENERROR,
     IDENTIFIER,
     DIGITS,
@@ -38,39 +38,26 @@ enum Lexical : u_int8_t{
     EXCLAMATION,
     HASHTAG, DOUBLEHASH
 };
+// 4-4-1-1 (10+2:4)
 struct Token {
-    Lexical type;
-    int line;
-    int col;
-    virtual ~Token() = default;
-};
-struct TokenSimple : Token{
-    TokenSimple(Lexical _type, int _line, int _col){
-        type = _type;
-        line = _line;
-        col = _col;
-    }
-};
+    uint32_t offset; // store offset from the first character in the source code (also the column)
+    uint32_t line; // the line number its found on
+    uint8_t length; // how many bytes to expect from the offset. 255 characters max
+    uint8_t type; // uint8_t lexical
 
-struct TokenComplex : Token{
-    std::string content;
-    TokenComplex(Lexical _type, int _line, int _col, std::string _content){
-        content = _content;
-        type = _type;
-        line = _line;
-        col = _col;
-    }
+    Lexical get_type() {return static_cast<Lexical>(type);}
+};
+typedef std::vector<Token> TokenVector;
+
+// 24-32 (56:8)
+struct LexerBuffer{
+    TokenVector tokens;
+    std::string source_code;
 };
 
-typedef std::vector<std::unique_ptr<Token>> TokenVector;
-
-// just in case
-typedef std::vector<std::string> LineVector;
 
 namespace Lexer{
-    TokenVector lex_file(std::ifstream &filestream);
-    TokenVector lex_line(std::string &line, int &line_number);
+    TokenVector lex_buf(LexerBuffer buffer);
+    uint32_t column_of(Token &t);
+    std::string_view content_of(Token &t);
 }
-
-
-#endif

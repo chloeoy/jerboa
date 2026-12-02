@@ -4,38 +4,50 @@
 #include <vector>
 #include <memory>
 #include "lexer.h"
+#include <array>
+
+// just kidding about that last comment
+
+// make a large array of characters that an identifier can be 
 
 
-// storing the entire file carries useless data that we wont ever need to reference
-// it saves memory to store it with strings.
-
+enum : uint8_t { // three bits
+    IS_WHITESPACE = 1,
+    IS_DIGIT = 2,
+    IS_ID = 4
+};
+constexpr std::array<uint8_t, 256> create_table(){
+    std::array<uint8_t, 256> _temp{};
+    _temp[' '] = IS_WHITESPACE;
+    _temp['\t'] = IS_WHITESPACE;
+    _temp['\r'] = IS_WHITESPACE; // C++ reference?
+    for (int c = 'a'; c <= 'z'; c++) {_temp[c] = IS_ID;}
+    for (int c = 'A'; c <= 'Z'; c++) {_temp[c] = IS_ID;}
+    for (int c = '0'; c <= '9'; c++) {_temp[c] = IS_DIGIT;}
+    _temp['_'] = IS_ID;
+    return _temp;
+} // table of values we can quickly look up instead of running check function every character
+constexpr std::array<uint8_t, 256> id_table = create_table();
 
 // anonymous namespace makes these functions private to this file only. helps the compiler
 namespace {
 
-bool is_a_digit(char character){
-    return std::isdigit(static_cast<unsigned char>(character));
-}
-bool is_valid_identifier_letter(char letter){
-    // check range of ascii values. maybe implement way to check for emojis, but youd have to refactor for unicode :(
-    return (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter == '_') || (is_a_digit(letter));
-}
+uint8_t get_char_type(const char *p) {return id_table[static_cast<unsigned char>(*p)];}
 
 }
 
 
-TokenVector Lexer::lex_file(std::ifstream &filestream){
-    std::string line;
-    int line_number = 0;
-    TokenVector lexed_file;
-    while (std::getline(filestream, line)){
-        lex_line(line, line_number);
-        line_number++;
-    }
-    return lexed_file;
+
+
+TokenVector Lexer::lex_buf(LexerBuffer &buffer){
+    // lets just say theres like 4 characters per token probably a good guess
+    // plus 16 for small source code files
+    buffer.tokens.reserve(buffer.source_code.size() / 4 + 16);
+    lex(buffer.source_code);
+    return buffer.tokens;
 }
 
-TokenVector Lexer::lex_line(std::string &line, int &line_number){
+TokenVector lex(std::string &line){
     std::string selection;
     TokenVector objects;
 

@@ -1,6 +1,9 @@
-# sauce
+# sauce (development branch)
 sauce is a scripting language that can be used to make small and safe shareable executables.
 sauce can be used to make games, if that's your thing.
+
+You are looking at the development branch which will likely fail to build.
+Switch to main if you want the stable versions.
 
 ## How to get started
 1. Download the compiler for sauce
