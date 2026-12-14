@@ -28,8 +28,8 @@ int main(int argnum, char* argvalue[]){
     using std::string;
 
     if (argnum<2){
-        std::cout << "sauce " << meta::version << "\n\n";
-        std::cerr << "Too few arguments. Try 'sauce --help' for a list of flags and arguments." << "\n";
+        std::cout << "Jerboa " << meta::version << "\n\n";
+        std::cerr << "Too few arguments. Try 'jerboa --help' for a list of flags and arguments." << "\n";
         return 1;
     }
 
